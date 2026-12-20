@@ -21,6 +21,7 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
 <section class="left-column">
 <div class="ocean-card"><div class="scene-top"><div class="location"><div class="location-icon">⌁</div><div><strong>Somewhere in the Pacific</strong><small>DEPTH: <span id="depth">4,000</span> M · SECTOR 07</small></div></div><div class="weather"><span class="sun">☼</span> CALM, FOR NOW</div></div><div class="scene"><div class="sky"></div><div class="sun-orb"></div><div class="cloud one"></div><div class="cloud two"></div><div class="distant-island"></div><div class="crane"></div><div class="crane-base"></div><div class="water" id="water"><div class="wave-line a"></div><div class="wave-line b"></div><div class="wave-line c"></div></div><div class="beach" id="beach"></div><div class="scene-caption"><i></i><span id="sceneStatus">TIDE LEVEL: CRITICALLY HIGH</span></div><div class="level-marker"><span id="remainingScene">100.00%</span><small>OCEAN REMAINING</small></div></div></div>
 <div class="panel stats-panel"><div class="stat"><label>Ocean removed</label><div><strong id="drained">0</strong><span> L</span></div><small><span id="percent">0.00</span>% of the big blue</small></div><div class="stat"><label>Current flow</label><div><strong id="rate">1</strong><span> L / sec</span></div><small id="rateHint">Slow and steady</small></div><div class="stat"><label>Shells in pocket</label><div><strong id="shells">0</strong><span> ◈</span></div><small>One per 10 L pumped</small></div><button class="pump-btn" id="pumpBtn"><span>↻</span><div><strong>GIVE IT A CRANK</strong><small>Manual pump · +25 L &amp; shells</small></div><kbd>SPACE</kbd></button></div>
+<div class="panel gamble-card"><div class="gamble-info"><div class="eyebrow">Shell Harbor</div><h3>Flip the tide</h3><p>Pick a stake. Heads pays 2×.</p><div class="gamble-odds">50 / 50 · FAIR COIN · NO REFUNDS</div></div><div class="gamble-controls"><button class="gamble-stake active" data-stake="5">5 ◈</button><button class="gamble-stake" data-stake="25">25 ◈</button><button class="gamble-stake" data-stake="100">100 ◈</button><button class="gamble-play" id="gambleBtn">FLIP</button><div class="gamble-result" id="gambleResult">Fortune favors the damp.</div></div></div>
 </section>
 <aside class="panel right-panel"><div class="panel-heading"><div><div class="eyebrow">Make it happen</div><h2>The works</h2></div><div class="owned-total"><strong id="machineCount">0</strong><small>ASSETS</small></div></div><p class="panel-intro">Build a better way to move the blue. Everything stacks.</p><div class="shop-list" id="shop"></div><div class="upgrade-foot"><div class="foot-icon">✳</div><div><strong>PRO TIP</strong><p>More machines means more shells. Shells pay for more machines. You see where this is going.</p></div></div>
 </aside>
@@ -35,6 +36,11 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
 @media(max-width:680px){.shell{padding:0 16px}.topbar{height:66px}.brand{font-size:15px}.brand-mark{width:31px;height:31px}.save-state{font-size:8px;padding:7px 8px}.top-right{gap:7px}.icon-btn{width:32px;height:32px}main{padding:29px 0 25px}.title-row{align-items:flex-start;margin-bottom:20px}h1{font-size:38px}.subtitle{font-size:12px;max-width:270px;line-height:1.5}.time-card label{font-size:8px}.time-value{font-size:16px;margin-top:8px}.layout{display:flex;flex-direction:column}.left-column{display:contents}.ocean-card{order:0;min-height:340px}.scene{inset:62px 0 0}.scene-top{height:62px;padding:0 15px}.weather{font-size:8px}.location strong{font-size:11px}.left-column>.stats-panel{order:1}.right-panel{order:2}.panel-intro{margin-bottom:12px}.shop-list{grid-template-columns:1fr 1fr;gap:7px}.shop-item{grid-template-columns:31px 1fr;gap:7px;padding:9px 7px;position:relative;min-height:98px;align-content:start}.machine-icon{width:31px;height:31px;font-size:16px}.machine-info h3{font-size:10px}.machine-info p{font-size:9px}.machine-info .machine-rate{font-size:8px}.buy-btn{grid-column:1/-1;width:100%;display:flex;justify-content:space-between;align-items:center;padding:6px 7px}.buy-btn small{margin:0}.upgrade-foot{margin-top:11px;padding-top:10px}.bottom-row{grid-template-columns:1fr;margin-top:12px}.prestige-card{min-height:133px}.progress-foot{font-size:7px}.progress-foot span:first-child{max-width:64%}footer{line-height:1.6;gap:10px}footer span{max-width:78%}.sun-orb{right:13%;width:32px;height:32px}.distant-island{width:50%}.crane{right:19%;height:72px}}
 @media(max-width:390px){.shell{padding:0 12px}.time-value{font-size:14px}.eyebrow{font-size:8px}.ocean-card{min-height:320px}.stat label{font-size:8px}.stat small{font-size:9px}.stats-panel{padding:14px 10px;gap:6px}.stat>div{font-size:15px}}
 </style>
+<style>
+.gamble-card{margin-top:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.gamble-info h3{font:600 16px var(--display);letter-spacing:-.03em;margin:5px 0}.gamble-info p{color:var(--muted);font-size:10px}.gamble-odds{color:var(--teal)!important;font:9px var(--mono);margin-top:6px}.gamble-controls{display:grid;grid-template-columns:repeat(3,54px) 82px;gap:6px}.gamble-stake,.gamble-play{height:37px;border:1px solid var(--line);border-radius:8px;background:#ffffff07;color:#bdd0ca;cursor:pointer;font:600 10px var(--mono)}.gamble-stake.active{border-color:#b8f08066;background:#b8f08018;color:var(--mint)}.gamble-play{border-color:#b8f08055;background:var(--mint);color:#18302b}.gamble-play:disabled,.gamble-stake:disabled{opacity:.38;cursor:not-allowed}.gamble-result{grid-column:1/-1;min-height:12px;color:#b1c8bf;font:9px var(--mono);text-align:right}.gamble-result.win{color:var(--mint)}.gamble-result.loss{color:#f0a58e}
+@media(max-width:680px){.gamble-card{grid-template-columns:1fr}.gamble-controls{grid-template-columns:repeat(3,1fr) 82px}.gamble-result{text-align:right}}
+@media(max-width:390px){.gamble-card{padding:13px 12px}.gamble-controls{grid-template-columns:repeat(3,1fr) 74px;gap:5px}.gamble-stake,.gamble-play{font-size:9px}.gamble-info h3{font-size:14px}}
+</style>
 <script>
 (() => {
   const TOTAL = 28800;
@@ -46,7 +52,7 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     { id:'rig', name:'Deep-sea rig', desc:'The big, loud, slightly damp one.', icon:'⛽', rate:1250, cost:7600, growth:1.25 },
     { id:'moon', name:'Moon siphon', desc:'The moon owes us a favor.', icon:'☾', rate:7200, cost:52000, growth:1.27 }
   ];
-  const fresh = () => ({ drained:0, shells:0, shellRemainder:0, machines:{}, sigils:0, played:0, lastAt:Date.now(), complete:false, runs:0 });
+  const fresh = () => ({ drained:0, shells:0, shellRemainder:0, machines:{}, sigils:0, played:0, lastAt:Date.now(), complete:false, runs:0, gambleStake:5, gambleWins:0, gambleLosses:0 });
   let state;
   try { state = { ...fresh(), ...JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') }; }
   catch { state = fresh(); }
@@ -55,6 +61,7 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
   let toastTimer;
   let soundOn = false;
   let shopSignature = '';
+  let gambleStake = state.gambleStake || 5;
 
   const $ = id => document.getElementById(id);
   const number = n => Math.floor(n).toLocaleString('en-US');
@@ -117,6 +124,16 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     }).join('');
     $('shop').querySelectorAll('[data-buy]').forEach(btn => btn.addEventListener('click', () => buy(btn.dataset.buy)));
   }
+  function renderGamble() {
+    document.querySelectorAll('[data-stake]').forEach(btn => {
+      const stake = Number(btn.dataset.stake);
+      btn.classList.toggle('active', stake === gambleStake);
+      btn.disabled = state.shells < stake || state.complete;
+    });
+    const play = $('gambleBtn');
+    play.disabled = state.shells < gambleStake || state.complete;
+    play.title = state.complete ? 'Finish this run first' : state.shells < gambleStake ? 'Not enough shells' : `Wager ${gambleStake} shells`;
+  }
   function render() {
     const pct = Math.min(100, state.drained / TOTAL * 100), rem = remaining() / TOTAL;
     $('drained').textContent = number(state.drained);
@@ -143,6 +160,7 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     $('pumpBtn').disabled = state.complete;
     $('pumpBtn').style.opacity = state.complete ? '.5' : '1';
     renderShop();
+    renderGamble();
   }
   function buy(id) {
     const m = machines.find(item => item.id === id);
@@ -153,6 +171,27 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     state.machines[id] = (state.machines[id] || 0) + 1;
     sound(530); render(); save();
     showToast(`${m.name} built. Flow increased!`);
+  }
+  function gamble() {
+    if (state.complete || state.shells < gambleStake) return;
+    state.shells -= gambleStake;
+    state.gambleStake = gambleStake;
+    const win = Math.random() < .5;
+    if (win) {
+      state.shells += gambleStake * 2;
+      state.gambleWins = (state.gambleWins || 0) + 1;
+      const result = $('gambleResult');
+      result.className = 'gamble-result win';
+      result.textContent = `HEADS · WON ${gambleStake*2} ◈ · ${state.gambleWins} W / ${state.gambleLosses||0} L`;
+      sound(620); showToast(`Heads! You won ${gambleStake*2} shells.`);
+    } else {
+      state.gambleLosses = (state.gambleLosses || 0) + 1;
+      const result = $('gambleResult');
+      result.className = 'gamble-result loss';
+      result.textContent = `TAILS · LOST ${gambleStake} ◈ · ${state.gambleWins||0} W / ${state.gambleLosses} L`;
+      sound(180); showToast(`Tails. ${gambleStake} shells lost to the tide.`);
+    }
+    render(); save();
   }
   function manualPump() {
     if (state.complete) return;
@@ -171,6 +210,13 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
   }
   $('pumpBtn').addEventListener('click', manualPump);
   $('prestigeBtn').addEventListener('click', prestige);
+  $('gambleBtn').addEventListener('click', gamble);
+  document.querySelectorAll('[data-stake]').forEach(btn => btn.addEventListener('click', () => {
+    gambleStake = Number(btn.dataset.stake);
+    state.gambleStake = gambleStake;
+    document.querySelectorAll('[data-stake]').forEach(b => b.classList.toggle('active', b === btn));
+    renderGamble(); save();
+  }));
   $('soundBtn').addEventListener('click', () => {
     soundOn = !soundOn;
     $('soundBtn').textContent = soundOn ? '♫' : '♪';
