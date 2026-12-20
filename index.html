@@ -19,7 +19,7 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
 <div class="title-row"><div><div class="eyebrow">A small matter of 1.3 quadrillion liters</div><h1>The great <span>drain.</span></h1><p class="subtitle">An ocean won't empty itself. Good thing you brought a pump.</p></div><div class="time-card"><label>Time on the clock</label><div class="time-value" id="elapsed">00:00:00</div></div></div>
 <div class="layout">
 <section class="left-column">
-<div class="ocean-card"><div class="scene-top"><div class="location"><div class="location-icon">⌁</div><div><strong>Somewhere in the Pacific</strong><small>DEPTH: <span id="depth">4,000</span> M · SECTOR 07</small></div></div><div class="weather"><span class="sun">☼</span> CALM, FOR NOW</div></div><div class="scene"><div class="sky"></div><div class="sun-orb"></div><div class="cloud one"></div><div class="cloud two"></div><div class="distant-island"></div><div class="crane"></div><div class="crane-base"></div><div class="water" id="water"><div class="wave-line a"></div><div class="wave-line b"></div><div class="wave-line c"></div></div><div class="beach" id="beach"></div><div class="scene-caption"><i></i><span id="sceneStatus">TIDE LEVEL: CRITICALLY HIGH</span></div><div class="level-marker"><span id="remainingScene">100.00%</span><small>OCEAN REMAINING</small></div></div></div>
+<div class="ocean-card" id="oceanCard" role="button" tabindex="0" aria-label="Pump the ocean by tapping the scene"><div class="scene-top"><div class="location"><div class="location-icon">⌁</div><div><strong>Somewhere in the Pacific</strong><small>DEPTH: <span id="depth">4,000</span> M · SECTOR 07</small></div></div><div class="weather"><span class="sun">☼</span> CALM, FOR NOW</div></div><div class="scene"><div class="sky"></div><div class="sun-orb"></div><div class="cloud one"></div><div class="cloud two"></div><div class="distant-island"></div><div class="crane"></div><div class="crane-base"></div><div class="water" id="water"><div class="wave-line a"></div><div class="wave-line b"></div><div class="wave-line c"></div></div><div class="beach" id="beach"></div><div class="scene-caption"><i></i><span id="sceneStatus">TIDE LEVEL: CRITICALLY HIGH</span></div><div class="level-marker"><span id="remainingScene">100.00%</span><small>OCEAN REMAINING</small></div></div></div>
 <div class="panel stats-panel"><div class="stat"><label>Ocean removed</label><div><strong id="drained">0</strong><span> L</span></div><small><span id="percent">0.00</span>% of the big blue</small></div><div class="stat"><label>Current flow</label><div><strong id="rate">1</strong><span> L / sec</span></div><small id="rateHint">Slow and steady</small></div><div class="stat"><label>Shells in pocket</label><div><strong id="shells">0</strong><span> ◈</span></div><small>One per 10 L pumped</small></div><button class="pump-btn" id="pumpBtn"><span>↻</span><div><strong>GIVE IT A CRANK</strong><small>Manual pump · +25 L &amp; shells</small></div><kbd>SPACE</kbd></button></div>
 <div class="panel gamble-card"><div class="gamble-info"><div class="eyebrow">Shell Harbor</div><h3>Flip the tide</h3><p>Pick a stake. Heads pays 2×.</p><div class="gamble-odds">50 / 50 · FAIR COIN · NO REFUNDS</div></div><div class="gamble-controls"><button class="gamble-stake active" data-stake="5">5 ◈</button><button class="gamble-stake" data-stake="25">25 ◈</button><button class="gamble-stake" data-stake="100">100 ◈</button><button class="gamble-play" id="gambleBtn">FLIP</button><div class="gamble-result" id="gambleResult">Fortune favors the damp.</div></div></div>
 </section>
@@ -209,6 +209,13 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     lastFrame = Date.now(); save(); render(); showToast(`A new ocean awaits. ${totalSigils} Tide Sigil${totalSigils===1?'':'s'} now boost every pump!`);
   }
   $('pumpBtn').addEventListener('click', manualPump);
+  $('oceanCard').addEventListener('pointerdown', manualPump);
+  $('oceanCard').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      manualPump();
+    }
+  });
   $('prestigeBtn').addEventListener('click', prestige);
   $('gambleBtn').addEventListener('click', gamble);
   document.querySelectorAll('[data-stake]').forEach(btn => btn.addEventListener('click', () => {
