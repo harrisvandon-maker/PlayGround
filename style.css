@@ -4,3 +4,22 @@
 @media(max-width:1050px){.game-layout{grid-template-columns:190px minmax(360px,1fr) 260px}.left-rail{padding-left:14px;padding-right:12px}.battlefield{padding:20px 14px 16px}.command-panel{padding-left:13px;padding-right:13px}.campaign{font-size:8px}.phase-pill{font-size:7px}.weapon-card{padding:0 6px;gap:6px}}
 @media(max-width:760px){.topbar{height:58px;padding:0 13px}.campaign{display:none}.game-layout{display:flex;flex-direction:column;min-height:calc(100vh - 58px)}.battlefield{order:1;padding:15px 12px 10px;min-height:510px}.battlefield-head{padding:0 2px 10px}h1{font-size:20px}.canvas-wrap{min-height:340px}.battlefield-footer{padding-top:10px}.left-rail{order:2;min-height:0;border:0;border-top:1px solid #20293a;padding:15px 12px;display:block}.left-rail>.section-label:first-child,.world-card{display:none}.threat-title{margin:0 0 8px}.enemy-list{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.enemy-item{padding:7px 5px;gap:5px}.enemy-orb{width:17px;height:17px}.enemy-meta b{font-size:9px}.enemy-meta small{font-size:7px}.enemy-health{font-size:8px}.legend,.reset-link{display:none}.command-panel{order:3;min-height:0;border:0;border-top:1px solid #20293a;padding:15px 14px 58px}.command-top{margin-bottom:3px}.panel-intro{margin:17px 0 11px}.weapon-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.weapon-card{height:49px}.weapon-card:last-child{grid-column:span 2}.deploy-btn{height:39px}.target-choices{display:grid;grid-template-columns:repeat(3,1fr)}.target-choice{padding:6px 4px;gap:5px}.target-choice b{font-size:8px}.target-choice small{font-size:7px}.divider{margin:14px 0}.command-panel:has(#aimControls:not(.hidden)){padding-bottom:58px}.target-summary{margin-bottom:15px}.control-row{margin:13px 0}.power-row{margin-top:18px}.physics-note{margin:15px 0 12px}.panel-bottom{height:40px}.battlefield{min-height:490px}.canvas-caption{font-size:7px;left:10px;right:10px}.turn-track small{font-size:6px}.event-log{font-size:8px}.range-readout{font-size:7px}}
 @media(max-width:400px){.battlefield{min-height:450px}.canvas-wrap{min-height:300px}.enemy-item{flex-wrap:wrap}.enemy-health{display:none}.resource-chip{padding:0 7px}.top-actions{gap:6px}.brand b{font-size:13px}.brand-mark{width:29px;height:29px}}
+/* 3D battlefield */
+.canvas-wrap{background:radial-gradient(ellipse at 48% 42%,#101a2d 0%,#080d18 55%,#05070d 100%)}
+canvas{touch-action:none;cursor:grab}
+canvas.dragging{cursor:grabbing}
+.planet-labels{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.planet-label{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;transform:translate(-50%,-100%);will-change:transform;filter:drop-shadow(0 2px 5px #000c);transition:opacity .2s;padding:3px 7px 4px;border:1px solid #ffffff1a;border-radius:4px;background:linear-gradient(180deg,#0b1424e0,#070c16bf)}
+.planet-label .label-row{display:flex;align-items:center;gap:5px}
+.planet-label b{font:600 8.5px var(--sans);letter-spacing:1.05px;color:#dff5ff}
+.planet-label small{font:7px var(--mono);letter-spacing:.3px;color:#9db0c5}
+.planet-label .bar{width:44px;height:2px;margin-top:1px;background:#ffffff22;border-radius:2px;overflow:hidden}
+.planet-label .bar i{display:block;height:100%;width:100%;background:#5fe4e8;transition:width .35s}
+.planet-label.enemy b{color:#ffd9d0}
+.planet-label.enemy small{color:#d3b2ac}
+.planet-label.player b{color:#a8f7f8}
+.planet-label.player .bar{width:56px}
+.planet-label.dead{opacity:.32}
+.primary-btn:disabled,.secondary-btn:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}
+.webgl-fallback{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;text-align:center;color:#a9b8cc;font:10px/1.7 var(--mono);background:#080d18}
+@media(max-width:760px){.planet-label{padding:2px 5px 3px}.planet-label b{font-size:8px;letter-spacing:.8px}.planet-label small{font-size:6.5px}.planet-label .bar{width:36px}.planet-label.player .bar{width:44px}}
