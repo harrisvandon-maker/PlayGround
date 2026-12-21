@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080b15">
   <title>ASTRA // Orbital Siege</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -29,7 +30,7 @@
       </aside>
       <section class="battlefield">
         <div class="battlefield-head"><div><div class="eyebrow" id="phaseEyebrow">PREPARE YOUR DEFENSES</div><h1 id="phaseTitle">Build your arsenal</h1></div><div class="range-readout"><span>ORBITAL RANGE</span><b id="rangeLabel">—</b></div></div>
-        <div class="canvas-wrap"><canvas id="spaceCanvas" aria-label="Interactive orbital battlefield"></canvas><div class="canvas-vignette"></div><div class="canvas-caption"><span class="coord">SYS. 04 · KEPLER SECTOR</span><span class="canvas-tip" id="canvasTip">SELECT A HOSTILE WORLD TO TARGET</span></div><div id="toast" class="toast"></div></div>
+        <div class="canvas-wrap"><canvas id="spaceCanvas" aria-label="Interactive 3D orbital battlefield"></canvas><div id="planetLabels" class="planet-labels"></div><div class="canvas-vignette"></div><div class="canvas-caption"><span class="coord">SYS. 04 · KEPLER SECTOR</span><span class="canvas-tip" id="canvasTip">DRAG TO ORBIT · CLICK A HOSTILE WORLD</span></div><div id="toast" class="toast"></div></div>
         <div class="battlefield-footer"><div class="turn-track"><span class="track-node active"></span><i></i><span class="track-node"></span><i></i><span class="track-node"></span><small>DEFEND</small><small>ORBIT SHIFT</small><small>HOSTILE TURN</small></div><div class="event-log" id="eventLog"><span class="log-signal">▸</span> Vesper is holding position. Build your first defense.</div></div>
       </section>
       <aside class="command-panel">
@@ -69,8 +70,8 @@
         <div class="panel-bottom"><span><i class="status-pip"></i> SYSTEMS NOMINAL</span><span>ASTRA OS <b>v2.4.1</b></span></div>
       </aside>
     </section>
-    <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="modal-close">×</button><div class="modal-kicker">FIELD MANUAL · 01</div><h2>How to play</h2><p>Vesper is under siege. Build orbital weapons, then use gravity to sling shots into the rival worlds before they break your shields.</p><div class="manual-steps"><div><b>01</b><span><strong>Build</strong><small>Spend alloy to deploy up to three weapons. Each hardpoint can hold one.</small></span></div><div><b>02</b><span><strong>Aim & fire</strong><small>Choose a hostile, tune launch speed and trajectory, then fire. Nearby gravity bends every shot.</small></span></div><div><b>03</b><span><strong>Survive</strong><small>End the cycle to let the planets orbit and enemies attack. Destroy all rivals to win.</small></span></div></div><button id="gotItBtn" class="primary-btn">UNDERSTOOD</button></div></div>
+    <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="modal-close">×</button><div class="modal-kicker">FIELD MANUAL · 01</div><h2>How to play</h2><p>Vesper is under siege. Build orbital weapons, drag the 3D battlefield to orbit the camera, then use gravity to sling shots into the rival worlds before they break your shields.</p><div class="manual-steps"><div><b>01</b><span><strong>Build</strong><small>Spend alloy to deploy up to three weapons. Each hardpoint can hold one.</small></span></div><div><b>02</b><span><strong>Aim & fire</strong><small>Choose a hostile, tune launch speed and trajectory, then fire. The dashed arc previews the gravity-bent path.</small></span></div><div><b>03</b><span><strong>Survive</strong><small>End the cycle to let the planets orbit and enemies attack. Destroy all rivals to win.</small></span></div></div><button id="gotItBtn" class="primary-btn">UNDERSTOOD</button></div></div>
   </main>
-  <script src="game.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
