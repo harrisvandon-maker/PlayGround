@@ -20,7 +20,7 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
 <div class="layout">
 <section class="left-column">
 <div class="ocean-card" id="oceanCard" role="button" tabindex="0" aria-label="Pump the ocean by tapping the scene"><div class="scene-top"><div class="location"><div class="location-icon">⌁</div><div><strong>Somewhere in the Pacific</strong><small>DEPTH: <span id="depth">4,000</span> M · SECTOR 07</small></div></div><div class="weather"><span class="sun">☼</span> CALM, FOR NOW</div></div><div class="scene"><div class="sky"></div><div class="sun-orb"></div><div class="cloud one"></div><div class="cloud two"></div><div class="distant-island"></div><div class="crane"></div><div class="crane-base"></div><div class="water" id="water"><div class="wave-line a"></div><div class="wave-line b"></div><div class="wave-line c"></div></div><div class="beach" id="beach"></div><div class="scene-caption"><i></i><span id="sceneStatus">TIDE LEVEL: CRITICALLY HIGH</span></div><div class="level-marker"><span id="remainingScene">100.00%</span><small>OCEAN REMAINING</small></div></div></div>
-<div class="panel stats-panel"><div class="stat"><label>Ocean removed</label><div><strong id="drained">0</strong><span> L</span></div><small><span id="percent">0.00</span>% of the big blue</small></div><div class="stat"><label>Current flow</label><div><strong id="rate">1</strong><span> L / sec</span></div><small id="rateHint">Slow and steady</small></div><div class="stat"><label>Shells in pocket</label><div><strong id="shells">0</strong><span> ◈</span></div><small>One per 10 L pumped</small></div><button class="pump-btn" id="pumpBtn"><span>↻</span><div><strong>GIVE IT A CRANK</strong><small>Manual pump · +25 L &amp; shells</small></div><kbd>SPACE</kbd></button></div>
+<div class="panel stats-panel"><div class="stat"><label>Ocean removed</label><div><strong id="drained">0</strong><span> L</span></div><small><span id="percent">0.00</span>% of the big blue</small></div><div class="stat"><label>Current flow</label><div><strong id="rate">1</strong><span> L / sec</span></div><small id="rateHint">Slow and steady</small></div><div class="stat"><label>Credits in pocket</label><div><strong id="shells">0</strong><span> ◈</span></div><small>25% of pumped liters</small></div><button class="pump-btn" id="pumpBtn"><span>↻</span><div><strong>GIVE IT A CRANK</strong><small>Manual pump · +0.5 L &amp; credits</small></div><kbd>SPACE</kbd></button></div>
 </section>
 <aside class="panel right-panel"><div class="panel-heading"><div><div class="eyebrow">Make it happen</div><h2>The works</h2></div><div class="owned-total"><strong id="machineCount">0</strong><small>ASSETS</small></div></div><p class="panel-intro">Build a better way to move the blue. Everything stacks.</p><div class="shop-list" id="shop"></div><div class="upgrade-foot"><div class="foot-icon">✳</div><div><strong>PRO TIP</strong><p>More machines means more shells. Shells pay for more machines. You see where this is going.</p></div></div>
 </aside>
@@ -86,10 +86,10 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
   const offlineCap = () => (8 + skillLevel('offline')) * 3600;
   const baseRate = () => machines.reduce((sum,m) => sum + m.rate * (state.machines[m.id] || 0), 1);
   const rate = () => baseRate() * flowMultiplier();
-  const price = m => Math.ceil(m.cost * Math.pow(m.growth, state.machines[m.id] || 0));
+  const price = m => Math.ceil(m.cost * .90 * Math.pow(m.growth, state.machines[m.id] || 0));
   const remaining = () => Math.max(0, TOTAL - state.drained);
-  const skillCost = s => s.base + skillLevel(s.id);
-  const runUpgradeCost = u => Math.ceil(u.base * Math.pow(u.growth, runLevel(u.id)));
+  const skillCost = s => Math.ceil((s.base + skillLevel(s.id)) * .90);
+  const runUpgradeCost = u => Math.ceil(u.base * .90 * Math.pow(u.growth, runLevel(u.id)));
   const prestigeGain = () => { const runs = state.runs || 0; return 1 + runs + Math.floor(runs * (runs + 1) / 8); };
   const fmtTime = n => {
     n = Math.max(0, Math.floor(n));
@@ -111,8 +111,8 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
   function drain(amount) {
     if (state.complete || amount <= 0) return 0;
     const moved=Math.min(amount,remaining()); state.drained+=moved;
-    const shellUnits=state.shellRemainder+moved*shellMultiplier();
-    const earned=Math.floor(shellUnits/10); state.shellRemainder=shellUnits%10; state.shells+=earned;
+    const creditUnits=state.shellRemainder+moved*.25*shellMultiplier();
+    const earned=Math.floor(creditUnits); state.shellRemainder=creditUnits-earned; state.shells+=earned;
     if (state.drained>=TOTAL-1e-7) { state.drained=TOTAL; state.complete=true; showToast('The last ocean is drained. The campaign advances!'); sound(720); }
     return moved;
   }
@@ -146,7 +146,7 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     const gain=prestigeGain(),prestige=$('prestigeBtn'); prestige.disabled=!state.complete; $('prestigeReward').textContent=`${gain} Tide Sigil${gain===1?'':'s'}`;
     prestige.innerHTML=state.complete?`CLAIM ${gain} TIDE SIGIL${gain===1?'':'S'} <span>↗</span>`:'FINISH THE DRAIN FIRST <span>↗</span>';
     $('pumpBtn').disabled=state.complete; $('pumpBtn').style.opacity=state.complete?'.5':'1';
-    $('manualPower').textContent=compact(25*manualMultiplier())+' L'; $('pumpBtn').querySelector('small').textContent=`Manual pump · +${compact(25*manualMultiplier())} L & shells`;
+    $('manualPower').textContent=compact(.5*manualMultiplier())+' L'; $('pumpBtn').querySelector('small').textContent=`Manual pump · +${compact(.5*manualMultiplier())} L & credits`;
     renderShop(); renderRunUpgrades(); renderSkills();
   }
   function buy(id) { const m=machines.find(item=>item.id===id); if(!m||state.complete)return; const cost=price(m); if(state.shells<cost)return; state.shells-=cost; state.machines[id]=(state.machines[id]||0)+1; sound(530); render(); save(); showToast(`${m.name} built. Flow increased!`); }
@@ -157,7 +157,7 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     state.shells-=cost; state.runUpgrades[id]=level+1; sound(590); render(); save(); showToast(`${u.name} upgraded to rank ${level+1}.`);
   }
   function buySkill(id) { const s=skills.find(item=>item.id===id); if(!s)return; const level=skillLevel(id); if(level>=s.max)return; const cost=skillCost(s); if(state.sigils<cost)return; state.sigils-=cost; state.skillLevels[id]=level+1; sound(660); render(); save(); showToast(`${s.name} upgraded to rank ${level+1}.`); }
-  function manualPump() { if(state.complete)return; const moved=drain(25*manualMultiplier()); $('pumpBtn').classList.remove('pop'); void $('pumpBtn').offsetWidth; $('pumpBtn').classList.add('pop'); sound(330); render(); save(); if(moved)showToast(`Good pull! ${compact(moved)} L moved.`); }
+  function manualPump() { if(state.complete)return; const moved=drain(.5*manualMultiplier()); $('pumpBtn').classList.remove('pop'); void $('pumpBtn').offsetWidth; $('pumpBtn').classList.add('pop'); sound(330); render(); save(); if(moved)showToast(`Good pull! ${compact(moved)} L moved.`); }
   function prestige() { if(!state.complete)return; const gain=prestigeGain(); if(!confirm(`Start a fresh ocean? This run is complete, and you’ll gain ${gain} Tide Sigil${gain===1?'':'s'} for the skill tree.`))return; const totalSigils=state.sigils+gain; state={...fresh(),sigils:totalSigils,runs:(state.runs||0)+1}; lastFrame=Date.now(); save(); render(); showToast(`A new ocean awaits. ${totalSigils} available Tide Sigils.`); }
 
   $('pumpBtn').addEventListener('click', manualPump);
