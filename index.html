@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b15">
+  <title>ASTRA // Orbital Siege</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Astra Orbital Siege home"><span class="brand-mark">A</span><span><b>ASTRA</b><small>ORBITAL SIEGE</small></span></a>
+      <div class="campaign"><span class="live-dot"></span><span>SOLAR FRONTIER</span><i></i><b id="turnLabel">CYCLE 01</b></div>
+      <div class="top-actions"><div class="resource-chip"><span class="scrap-icon">✦</span><b id="scrapCount">05</b><small>ALLOY</small></div><button id="soundBtn" class="icon-btn" aria-label="Toggle sound" title="Toggle sound">♫</button><button id="helpBtn" class="icon-btn" aria-label="How to play" title="How to play">?</button></div>
+    </header>
+    <section class="game-layout">
+      <aside class="left-rail">
+        <div class="section-label">YOUR WORLD <span>01</span></div>
+        <div class="world-card">
+          <div class="world-heading"><span class="planet-dot earth-dot"></span><div><h2>Vesper</h2><small>CLASS M · TERRAN</small></div></div>
+          <div class="health-line"><span>PLANET INTEGRITY</span><b id="healthText">100%</b></div><div class="health-track"><i id="healthBar"></i></div>
+          <div class="world-stats"><div><small>ARMAMENTS</small><b id="weaponCount">0 / 3</b></div><div><small>SHIELDS</small><b id="shieldText">2</b></div></div>
+        </div>
+        <div class="section-label threat-title">HOSTILE WORLDS <span id="hostileCount">03</span></div>
+        <div id="enemyList" class="enemy-list"></div>
+        <div class="legend"><span><i class="legend-line orbit"></i> orbital path</span><span><i class="legend-line trajectory"></i> ballistic arc</span></div>
+        <button id="resetBtn" class="reset-link">↻ &nbsp; RESTART CAMPAIGN</button>
+      </aside>
+      <section class="battlefield">
+        <div class="battlefield-head"><div><div class="eyebrow" id="phaseEyebrow">PREPARE YOUR DEFENSES</div><h1 id="phaseTitle">Build your arsenal</h1></div><div class="range-readout"><span>ORBITAL RANGE</span><b id="rangeLabel">—</b></div></div>
+        <div class="canvas-wrap"><canvas id="spaceCanvas" aria-label="Interactive orbital battlefield"></canvas><div class="canvas-vignette"></div><div class="canvas-caption"><span class="coord">SYS. 04 · KEPLER SECTOR</span><span class="canvas-tip" id="canvasTip">SELECT A HOSTILE WORLD TO TARGET</span></div><div id="toast" class="toast"></div></div>
+        <div class="battlefield-footer"><div class="turn-track"><span class="track-node active"></span><i></i><span class="track-node"></span><i></i><span class="track-node"></span><small>DEFEND</small><small>ORBIT SHIFT</small><small>HOSTILE TURN</small></div><div class="event-log" id="eventLog"><span class="log-signal">▸</span> Vesper is holding position. Build your first defense.</div></div>
+      </section>
+      <aside class="command-panel">
+        <div class="command-top"><div class="section-label">COMMAND DECK <span id="phaseStep">01 / 03</span></div><div class="phase-pill"><i></i><span id="phasePill">BUILD PHASE</span></div></div>
+        <div id="buildControls">
+          <div class="panel-intro"><span class="mini-icon">⌁</span><div><b>Deploy armaments</b><p>Install weapons on Vesper's surface.</p></div></div>
+          <div class="weapon-list">
+            <button class="weapon-card selected" data-weapon="kinetic"><span class="weapon-glyph">⌁</span><span class="weapon-info"><b>Kinetic array</b><small>Reliable · balanced</small></span><span class="weapon-cost">✦ 2</span></button>
+            <button class="weapon-card" data-weapon="plasma"><span class="weapon-glyph plasma-glyph">✳</span><span class="weapon-info"><b>Plasma lance</b><small>High impact · slower</small></span><span class="weapon-cost">✦ 3</span></button>
+            <button class="weapon-card" data-weapon="gravity"><span class="weapon-glyph gravity-glyph">◉</span><span class="weapon-info"><b>Gravimetric coil</b><small>Heavy · bends trajectory</small></span><span class="weapon-cost">✦ 4</span></button>
+          </div>
+          <button id="deployBtn" class="primary-btn deploy-btn"><span>＋</span> DEPLOY WEAPON <b>✦ <i id="selectedCost">2</i></b></button>
+          <div class="slot-readout"><span>HARDPOINTS</span><div id="hardpointDots"><i></i><i></i><i></i></div></div>
+          <div class="divider"></div>
+          <div class="panel-intro target-intro"><span class="target-cross">⊕</span><div><b>Choose a target</b><p>Select an enemy in the field or below.</p></div></div>
+          <div id="targetChoices" class="target-choices"></div>
+          <button id="beginFiringBtn" class="primary-btn begin-btn">BEGIN FIRING PHASE <span>→</span></button>
+          <button id="skipTurnBtn" class="secondary-btn skip-btn">END TURN · SKIP FIRING</button>
+        </div>
+        <div id="aimControls" class="hidden">
+          <div class="panel-intro"><span class="mini-icon aim-icon">⌖</span><div><b>Fire solution</b><p id="aimWeaponName">Kinetic array · ready</p></div></div>
+          <div class="target-summary" id="targetSummary"></div>
+          <div class="firing-weapons" id="weaponFireChoices"></div>
+          <div class="control-row"><div><label for="angleSlider">TRAJECTORY OFFSET</label><b id="angleValue">0°</b></div><input id="angleSlider" type="range" min="-24" max="24" value="0"><div class="range-ends"><span>PORT −24°</span><span>STARBOARD +24°</span></div></div>
+          <div class="control-row power-row"><div><label for="powerSlider">LAUNCH VELOCITY</label><b id="powerValue">18.0</b></div><input id="powerSlider" type="range" min="12" max="25" value="18" step="0.5"><div class="range-ends"><span>LOW</span><span>HIGH</span></div></div>
+          <div class="physics-note"><span>∿</span><div><b>GRAVITY ASSIST ACTIVE</b><small>Sun & planetary masses affect each shot.</small></div></div>
+          <button id="fireBtn" class="primary-btn fire-btn"><span>↗</span> FIRE WEAPON</button>
+          <button id="backBuildBtn" class="secondary-btn">← RETURN TO BUILD</button>
+          <button id="endTurnBtn" class="secondary-btn end-turn-btn">END TURN · ADVANCE ORBITS&nbsp; →</button>
+        </div>
+        <div id="enemyControls" class="hidden">
+          <div class="panel-intro"><span class="enemy-warning">!</span><div><b>Hostile maneuver</b><p>Enemy fleets are acting.</p></div></div>
+          <div class="enemy-turn-card"><div class="radar-pulse"></div><b id="enemyTurnText">Tracking hostile trajectories…</b><small>ORBITAL PHYSICS SIMULATION</small></div>
+          <div class="physics-note"><span>⌁</span><div><b>ORBITAL DRIFT</b><small>All worlds advance along their Keplerian paths each cycle.</small></div></div>
+        </div>
+        <div id="gameOverControls" class="hidden"><div class="game-over-icon" id="gameOverIcon">✦</div><h2 id="gameOverTitle">Sector secured</h2><p id="gameOverCopy"></p><button id="playAgainBtn" class="primary-btn">↻ PLAY AGAIN</button></div>
+        <div class="panel-bottom"><span><i class="status-pip"></i> SYSTEMS NOMINAL</span><span>ASTRA OS <b>v2.4.1</b></span></div>
+      </aside>
+    </section>
+    <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="modal-close">×</button><div class="modal-kicker">FIELD MANUAL · 01</div><h2>How to play</h2><p>Vesper is under siege. Build orbital weapons, then use gravity to sling shots into the rival worlds before they break your shields.</p><div class="manual-steps"><div><b>01</b><span><strong>Build</strong><small>Spend alloy to deploy up to three weapons. Each hardpoint can hold one.</small></span></div><div><b>02</b><span><strong>Aim & fire</strong><small>Choose a hostile, tune launch speed and trajectory, then fire. Nearby gravity bends every shot.</small></span></div><div><b>03</b><span><strong>Survive</strong><small>End the cycle to let the planets orbit and enemies attack. Destroy all rivals to win.</small></span></div></div><button id="gotItBtn" class="primary-btn">UNDERSTOOD</button></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
