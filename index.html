@@ -25,7 +25,8 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
 <aside class="panel right-panel"><div class="panel-heading"><div><div class="eyebrow">Make it happen</div><h2>The works</h2></div><div class="owned-total"><strong id="machineCount">0</strong><small>ASSETS</small></div></div><p class="panel-intro">Build a better way to move the blue. Everything stacks.</p><div class="shop-list" id="shop"></div><div class="upgrade-foot"><div class="foot-icon">✳</div><div><strong>PRO TIP</strong><p>More machines means more shells. Shells pay for more machines. You see where this is going.</p></div></div>
 </aside>
 </div>
-<section class="bottom-row"><div class="progress-card"><div class="progress-top"><div><label>THE LONG GOODBYE</label><strong><span id="progressText">0.00%</span> <small>complete</small></strong></div><div class="finish-estimate"><span>AT THIS RATE</span><strong id="eta">~8 hours</strong></div></div><div class="progress-track"><div id="progressFill"></div><div class="progress-tick"></div></div><div class="progress-foot"><span>THE OCEANS ARE PATIENT. YOU DON'T HAVE TO BE.</span><span id="totalLabel">0 / 288,000 L</span></div></div><div class="prestige-card"><div class="prestige-symbol">✧</div><div class="prestige-content"><label>WHEN THIS OCEAN FALLS</label><h3>Start a new ocean</h3><p>Reset this run for <strong id="prestigeReward">1 Tide Sigil</strong> to spend in the permanent skill tree.</p><button id="prestigeBtn" disabled>FINISH THE DRAIN FIRST <span>↗</span></button></div><div class="sigil-count"><strong id="sigils">0</strong><small>AVAILABLE SIGILS</small></div></div></section>
+<section class="bottom-row"><div class="progress-card"><div class="progress-top"><div><label>THE LONG GOODBYE</label><strong><span id="progressText">0.00%</span> <small>complete</small></strong></div><div class="finish-estimate"><span>AT THIS RATE</span><strong id="eta">~8 hours</strong></div></div><div class="progress-track"><div id="progressFill"></div><div class="progress-tick"></div></div><div class="progress-foot"><span>THE OCEANS ARE PATIENT. YOU DON'T HAVE TO BE.</span><span id="totalLabel">0 / 2,880,000 L</span></div></div><div class="prestige-card"><div class="prestige-symbol">✧</div><div class="prestige-content"><label>WHEN THIS OCEAN FALLS</label><h3>Start a new ocean</h3><p>Reset this run for <strong id="prestigeReward">1 Tide Sigil</strong> to spend in the permanent skill tree.</p><button id="prestigeBtn" disabled>FINISH THE DRAIN FIRST <span>↗</span></button></div><div class="sigil-count"><strong id="sigils">0</strong><small>AVAILABLE SIGILS</small></div></div></section>
+<section class="upgrade-card"><div class="skill-heading"><div><div class="eyebrow">This run</div><h2>Workshop upgrades</h2></div><div class="skill-summary"><strong id="manualPower">25 L</strong><small>PER CRANK</small></div></div><div class="run-upgrade-list" id="runUpgradeList"></div></section>
 <section class="skill-card"><div class="skill-heading"><div><div class="eyebrow">Permanent research</div><h2>Tide Sigil skill tree</h2></div><div class="skill-summary"><strong id="skillCount">0</strong><small>UPGRADES PURCHASED</small></div></div><div class="skill-list" id="skillList"></div></section>
 <footer><span>LOW TIDE CLUB · FIGURATIVELY SPEAKING, PLEASE DON'T DRAIN AN ACTUAL OCEAN.</span><button id="resetBtn">RESET SAVE</button></footer>
 </main></div>
@@ -42,7 +43,7 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
 </style>
 <script>
 (() => {
-  const TOTAL = 288000;
+  const TOTAL = 2880000;
   const SAVE_KEY = 'low-tide-club-save-v1';
   const machines = [
     { id:'bucket', name:'Bucket brigade', desc:'Many hands. One very big bucket.', icon:'🪣', rate:8, cost:25, growth:1.19 },
@@ -57,12 +58,18 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     { id:'shell', name:'Shell sorting', icon:'◈', desc:'+10% shells earned per rank', base:2, max:5 },
     { id:'offline', name:'Night watch', icon:'◷', desc:'+1 hour offline cap per rank', base:2, max:4 }
   ];
-  const fresh = () => ({ drained:0, shells:0, shellRemainder:0, machines:{}, sigils:0, skillLevels:{}, played:0, lastAt:Date.now(), complete:false, runs:0 });
+  const runUpgrades = [
+    { id:'crank', name:'Heavy crank', icon:'↻', desc:'+50% crank strength per rank', base:60, growth:2.35, max:8 },
+    { id:'profit', name:'Shell refinery', icon:'◈', desc:'+25% shells earned per rank', base:140, growth:2.5, max:8 },
+    { id:'turbine', name:'Flow capacitor', icon:'⚡', desc:'+20% all machine flow per rank', base:220, growth:2.65, max:8 }
+  ];
+  const fresh = () => ({ drained:0, shells:0, shellRemainder:0, machines:{}, runUpgrades:{}, sigils:0, skillLevels:{}, played:0, lastAt:Date.now(), complete:false, runs:0 });
   let state;
   try { state = { ...fresh(), ...JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') }; }
   catch { state = fresh(); }
   state.machines = state.machines || {};
   state.skillLevels = state.skillLevels || {};
+  state.runUpgrades = state.runUpgrades || {};
   let lastFrame = Date.now();
   let toastTimer;
   let soundOn = false;
@@ -72,16 +79,18 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
   const number = n => Math.floor(n).toLocaleString('en-US');
   const compact = n => n >= 1e9 ? (n/1e9).toFixed(1)+'b' : n >= 1e6 ? (n/1e6).toFixed(1)+'m' : n >= 10000 ? (n/1000).toFixed(1)+'k' : number(n);
   const skillLevel = id => state.skillLevels[id] || 0;
-  const manualMultiplier = () => 1 + skillLevel('pump') * .25;
-  const flowMultiplier = () => 1 + skillLevel('flow') * .15;
-  const shellMultiplier = () => 1 + skillLevel('shell') * .10;
+  const runLevel = id => state.runUpgrades[id] || 0;
+  const manualMultiplier = () => (1 + skillLevel('pump') * .25) * (1 + runLevel('crank') * .50);
+  const flowMultiplier = () => (1 + skillLevel('flow') * .15) * (1 + runLevel('turbine') * .20);
+  const shellMultiplier = () => (1 + skillLevel('shell') * .10) * (1 + runLevel('profit') * .25);
   const offlineCap = () => (8 + skillLevel('offline')) * 3600;
   const baseRate = () => machines.reduce((sum,m) => sum + m.rate * (state.machines[m.id] || 0), 1);
   const rate = () => baseRate() * flowMultiplier();
   const price = m => Math.ceil(m.cost * Math.pow(m.growth, state.machines[m.id] || 0));
   const remaining = () => Math.max(0, TOTAL - state.drained);
   const skillCost = s => s.base + skillLevel(s.id);
-  const prestigeGain = () => 1 + Math.floor((state.runs || 0) / 2);
+  const runUpgradeCost = u => Math.ceil(u.base * Math.pow(u.growth, runLevel(u.id)));
+  const prestigeGain = () => { const runs = state.runs || 0; return 1 + runs + Math.floor(runs * (runs + 1) / 8); };
   const fmtTime = n => {
     n = Math.max(0, Math.floor(n));
     const h = Math.floor(n/3600), m = Math.floor(n%3600/60), s = n%60;
@@ -118,6 +127,12 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     $('skillList').innerHTML=skills.map(s=>{ const level=skillLevel(s.id),cost=skillCost(s),maxed=level>=s.max,locked=maxed; return `<article class="skill-node ${locked?'maxed':''}"><span class="skill-icon">${s.icon}</span><span class="skill-level">${level} / ${s.max}</span><h3>${s.name}</h3><p>${s.desc}</p><button data-skill="${s.id}" ${maxed||state.sigils<cost?'disabled':''}>${maxed?'MAXED':`BUY · ${cost} ✧`}</button></article>`; }).join('');
     $('skillList').querySelectorAll('[data-skill]').forEach(btn=>btn.addEventListener('click',()=>buySkill(btn.dataset.skill)));
   }
+  function renderRunUpgrades() {
+    const signature=runUpgrades.map(u=>`${runLevel(u.id)}:${state.shells>=runUpgradeCost(u)}:${state.complete}`).join('|');
+    if(signature===renderRunUpgrades.signature)return; renderRunUpgrades.signature=signature;
+    $('runUpgradeList').innerHTML=runUpgrades.map(u=>{ const level=runLevel(u.id),cost=runUpgradeCost(u),maxed=level>=u.max; return `<article class="run-node ${maxed?'maxed':''}"><span class="run-level">${level} / ${u.max}</span><h3>${u.icon} ${u.name}</h3><p>${u.desc}</p><button data-run="${u.id}" ${maxed||state.complete||state.shells<cost?'disabled':''}>${maxed?'MAXED':`UPGRADE · ${compact(cost)} ◈`}</button></article>`; }).join('');
+    $('runUpgradeList').querySelectorAll('[data-run]').forEach(btn=>btn.addEventListener('click',()=>buyRunUpgrade(btn.dataset.run)));
+  }
   function render() {
     const pct=Math.min(100,state.drained/TOTAL*100),rem=remaining()/TOTAL;
     $('drained').textContent=number(state.drained); $('percent').textContent=pct.toFixed(2); $('rate').textContent=compact(rate());
@@ -131,9 +146,16 @@ main{padding:42px 0 40px}.eyebrow{font:10px var(--mono);text-transform:uppercase
     const gain=prestigeGain(),prestige=$('prestigeBtn'); prestige.disabled=!state.complete; $('prestigeReward').textContent=`${gain} Tide Sigil${gain===1?'':'s'}`;
     prestige.innerHTML=state.complete?`CLAIM ${gain} TIDE SIGIL${gain===1?'':'S'} <span>↗</span>`:'FINISH THE DRAIN FIRST <span>↗</span>';
     $('pumpBtn').disabled=state.complete; $('pumpBtn').style.opacity=state.complete?'.5':'1';
-    renderShop(); renderSkills();
+    $('manualPower').textContent=compact(25*manualMultiplier())+' L'; $('pumpBtn').querySelector('small').textContent=`Manual pump · +${compact(25*manualMultiplier())} L & shells`;
+    renderShop(); renderRunUpgrades(); renderSkills();
   }
   function buy(id) { const m=machines.find(item=>item.id===id); if(!m||state.complete)return; const cost=price(m); if(state.shells<cost)return; state.shells-=cost; state.machines[id]=(state.machines[id]||0)+1; sound(530); render(); save(); showToast(`${m.name} built. Flow increased!`); }
+  function buyRunUpgrade(id) {
+    const u=runUpgrades.find(item=>item.id===id); if(!u||state.complete)return;
+    const level=runLevel(id); if(level>=u.max)return;
+    const cost=runUpgradeCost(u); if(state.shells<cost)return;
+    state.shells-=cost; state.runUpgrades[id]=level+1; sound(590); render(); save(); showToast(`${u.name} upgraded to rank ${level+1}.`);
+  }
   function buySkill(id) { const s=skills.find(item=>item.id===id); if(!s)return; const level=skillLevel(id); if(level>=s.max)return; const cost=skillCost(s); if(state.sigils<cost)return; state.sigils-=cost; state.skillLevels[id]=level+1; sound(660); render(); save(); showToast(`${s.name} upgraded to rank ${level+1}.`); }
   function manualPump() { if(state.complete)return; const moved=drain(25*manualMultiplier()); $('pumpBtn').classList.remove('pop'); void $('pumpBtn').offsetWidth; $('pumpBtn').classList.add('pop'); sound(330); render(); save(); if(moved)showToast(`Good pull! ${compact(moved)} L moved.`); }
   function prestige() { if(!state.complete)return; const gain=prestigeGain(); if(!confirm(`Start a fresh ocean? This run is complete, and you’ll gain ${gain} Tide Sigil${gain===1?'':'s'} for the skill tree.`))return; const totalSigils=state.sigils+gain; state={...fresh(),sigils:totalSigils,runs:(state.runs||0)+1}; lastFrame=Date.now(); save(); render(); showToast(`A new ocean awaits. ${totalSigils} available Tide Sigils.`); }
